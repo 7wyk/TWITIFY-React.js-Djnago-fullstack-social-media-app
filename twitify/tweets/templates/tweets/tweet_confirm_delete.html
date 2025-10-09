@@ -1,0 +1,19 @@
+
+{% extends "tweets/base.html" %}
+{% block content %}
+<h2>Confirm Delete</h2>
+<p>Are you sure you want to delete this tweet?</p>
+<blockquote>
+    <p>{{ tweet.content|linebreaksbr }}</p>
+    {% if tweet.image %}
+        <img src="{{ tweet.image.url }}" alt="tweet image" width="300">
+    {% endif %}
+    <small>Posted on {{ tweet.created_at|date:"Y-m-d H:i" }}</small>
+</blockquote>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Yes, delete</button>
+    <a href="{% url 'tweets:profile' tweet.user.username %}">Cancel</a>
+</form>
+{% endblock %}

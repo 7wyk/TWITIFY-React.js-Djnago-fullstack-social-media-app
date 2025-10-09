@@ -1,0 +1,40 @@
+
+{% extends "tweets/base.html" %}
+{% block content %}
+<h2>Twizzer:{{ profile_user.username }}</h2>
+
+<div>
+    {% if profile_user.profile.profile_pic %}
+        <img src="{{ profile_user.profile.profile_pic.url }}" alt="profile pic" width="120">
+    {% else %}
+        <p>No profile picture.</p>
+    {% endif %}
+    <p>{{ profile_user.profile.bio|linebreaksbr }}</p>
+</div>
+
+<h3>Tweets by {{ profile_user.username }}</h3>
+{% if tweets %}
+    <ul>
+    {% for tweet in tweets %}
+        <li>
+            <p>{{ tweet.content|linebreaksbr }}</p>
+            {% if tweet.image %}
+                <div>
+                    <img src="{{ tweet.image.url }}" alt="tweet image" width="300">
+                </div>
+            {% endif %}
+            <small>on {{ tweet.created_at|date:"Y-m-d H:i" }}</small>
+            {% if user.is_authenticated and tweet.user == user %}
+                <div>
+                    <a href="{% url 'tweets:tweet_update' tweet.pk %}">Edit</a> |
+                    <a href="{% url 'tweets:tweet_delete' tweet.pk %}">Delete</a>
+                </div>
+            {% endif %}
+            <hr>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No tweets yet.</p>
+{% endif %}
+{% endblock %}

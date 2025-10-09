@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Twitify</title>
+</head>
+<body>
+    <header>
+        <h1><a href="{% url 'tweets:home' %}">Twitify</a></h1>
+        <nav>
+            {% if user.is_authenticated %}
+                <span>Logged in as <a href="{% url 'tweets:profile' user.username %}">{{ user.username }}</a></span>
+                |
+                <a href="{% url 'tweets:tweet_create' %}">New Tweet</a>
+                |
+                <a href="{% url 'tweets:logout' %}">Logout</a>
+            {% else %}
+                <a href="{% url 'tweets:login' %}">Login</a> |
+                <a href="{% url 'tweets:register' %}">Register</a>
+            {% endif %}
+        </nav>
+        <hr>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <hr>
+        <small>Twitify - minimal clone</small>
+    </footer>
+</body>
+</html>

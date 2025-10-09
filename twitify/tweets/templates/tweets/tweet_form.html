@@ -1,0 +1,13 @@
+
+{% extends "tweets/base.html" %}
+{% block content %}
+<h2>{{ action }} Tweet</h2>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{{ action }}</button>
+</form>
+
+<p><a href="{% url 'tweets:home' %}">Back to home</a></p>
+{% endblock %}

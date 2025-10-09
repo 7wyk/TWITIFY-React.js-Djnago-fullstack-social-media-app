@@ -1,0 +1,31 @@
+
+{% extends "tweets/base.html" %}
+{% block content %}
+<h2>Home - All Tweets</h2>
+
+{% if tweets %}
+    <ul>
+    {% for tweet in tweets %}
+        <li>
+            <strong><a href="{% url 'tweets:profile' tweet.user.username %}">{{ tweet.user.username }}</a></strong>
+            on {{ tweet.created_at|date:"Y-m-d H:i" }}:
+            <p>{{ tweet.content|linebreaksbr }}</p>
+            {% if tweet.image %}
+                <div>
+                    <img src="{{ tweet.image.url }}" alt="tweet image" width="300">
+                </div>
+            {% endif %}
+            {% if user.is_authenticated and tweet.user == user %}
+                <div>
+                    <a href="{% url 'tweets:tweet_update' tweet.pk %}">Edit</a> |
+                    <a href="{% url 'tweets:tweet_delete' tweet.pk %}">Delete</a>
+                </div>
+            {% endif %}
+            <hr>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No tweets yet.</p>
+{% endif %}
+{% endblock %}
