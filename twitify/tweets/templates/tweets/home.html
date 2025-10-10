@@ -1,31 +1,168 @@
-
 {% extends "tweets/base.html" %}
-{% block content %}
-<h2>Home - All Tweets</h2>
+{% block title %}Home - Twitify{% endblock %}
 
-{% if tweets %}
-    <ul>
-    {% for tweet in tweets %}
-        <li>
-            <strong><a href="{% url 'tweets:profile' tweet.user.username %}">{{ tweet.user.username }}</a></strong>
-            on {{ tweet.created_at|date:"Y-m-d H:i" }}:
-            <p>{{ tweet.content|linebreaksbr }}</p>
-            {% if tweet.image %}
-                <div>
-                    <img src="{{ tweet.image.url }}" alt="tweet image" width="300">
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-8">
+        <h2 class="text-4xl font-bold mb-2 bg-gradient-to-r from-accent-400 to-accent-300 bg-clip-text text-transparent">
+            Discover What's Happening
+        </h2>
+        <p class="text-gray-400">Stay connected with the latest tweets from the community</p>
+    </div>
+
+    {% if tweets %}
+        <div class="space-y-6">
+        {% for tweet in tweets %}
+            <article class="tweet-card glass-effect rounded-2xl p-6 hover-lift border border-accent-500/10 hover:border-accent-500/30 transition-all duration-300">
+                <div class="flex items-start space-x-4 mb-4">
+                    <a href="{% url 'tweets:profile' tweet.user.username %}" class="flex-shrink-0 group">
+                        {% if tweet.user.profile.profile_pic %}
+                            <img src="{{ tweet.user.profile.profile_pic.url }}" 
+                                 alt="{{ tweet.user.username }}" 
+                                 class="w-12 h-12 rounded-full object-cover ring-2 ring-accent-500/50 group-hover:ring-accent-400 transition-all duration-300">
+                        {% else %}
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-accent-500 to-accent-300 flex items-center justify-center text-white font-bold text-lg ring-2 ring-accent-500/50 group-hover:ring-accent-400 transition-all duration-300">
+                                {{ tweet.user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                    </a>
+                    
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <a href="{% url 'tweets:profile' tweet.user.username %}" 
+                                   class="font-semibold text-gray-100 hover:text-accent-400 transition-colors duration-300">
+                                    {{ tweet.user.username }}
+                                </a>
+                                <p class="text-sm text-gray-500 flex items-center space-x-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <span>{{ tweet.created_at|date:"M d, Y • h:i A" }}</span>
+                                </p>
+                            </div>
+                            
+                            {% if user.is_authenticated and tweet.user == user %}
+                                <div class="flex items-center space-x-2">
+                                    <a href="{% url 'tweets:tweet_update' tweet.pk %}" 
+                                       class="text-gray-400 hover:text-accent-400 transition-colors duration-300 p-2 rounded-lg hover:bg-accent-500/10"
+                                       title="Edit">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                    </a>
+                                    <a href="{% url 'tweets:tweet_delete' tweet.pk %}" 
+                                       class="text-gray-400 hover:text-red-400 transition-colors duration-300 p-2 rounded-lg hover:bg-red-500/10"
+                                       title="Delete">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
-            {% endif %}
-            {% if user.is_authenticated and tweet.user == user %}
-                <div>
-                    <a href="{% url 'tweets:tweet_update' tweet.pk %}">Edit</a> |
-                    <a href="{% url 'tweets:tweet_delete' tweet.pk %}">Delete</a>
+                
+                <div class="ml-16">
+                    <p class="text-gray-200 text-lg mb-4 leading-relaxed whitespace-pre-line">{{ tweet.content }}</p>
+                    
+                    {% if tweet.image %}
+                        <div class="rounded-xl overflow-hidden border border-accent-500/20 hover:border-accent-500/40 transition-colors duration-300 mb-4">
+                            <img src="{{ tweet.image.url }}" 
+                                 alt="Tweet image" 
+                                 class="w-full h-auto object-cover cursor-pointer hover:scale-105 transition-transform duration-500"
+                                 onclick="openImageModal(this.src)">
+                        </div>
+                    {% endif %}
+                    
+                    <div class="flex items-center space-x-6 text-gray-500">
+                        <button class="flex items-center space-x-2 hover:text-accent-400 transition-colors duration-300 group">
+                            <div class="p-2 rounded-full group-hover:bg-accent-500/10 transition-colors duration-300">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-sm">Reply</span>
+                        </button>
+                        
+                        <button class="flex items-center space-x-2 hover:text-green-400 transition-colors duration-300 group">
+                            <div class="p-2 rounded-full group-hover:bg-green-500/10 transition-colors duration-300">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                            </div>
+                            <span class="text-sm">Retweet</span>
+                        </button>
+                        
+                        <button class="flex items-center space-x-2 hover:text-red-400 transition-colors duration-300 group">
+                            <div class="p-2 rounded-full group-hover:bg-red-500/10 transition-colors duration-300">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-sm">Like</span>
+                        </button>
+                        
+                        <button class="flex items-center space-x-2 hover:text-accent-400 transition-colors duration-300 group">
+                            <div class="p-2 rounded-full group-hover:bg-accent-500/10 transition-colors duration-300">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-sm">Share</span>
+                        </button>
+                    </div>
                 </div>
+            </article>
+        {% endfor %}
+        </div>
+    {% else %}
+        <div class="glass-effect rounded-2xl p-12 text-center border border-accent-500/20">
+            <div class="w-20 h-20 bg-gradient-to-br from-accent-500 to-accent-300 rounded-full flex items-center justify-center mx-auto mb-6 animate-float">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-300 mb-2">No tweets yet</h3>
+            <p class="text-gray-500 mb-6">Be the first to share something amazing!</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'tweets:tweet_create' %}" 
+                   class="inline-flex items-center space-x-2 bg-gradient-to-r from-accent-500 to-accent-400 hover:from-accent-600 hover:to-accent-500 text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 transform hover:scale-105 shadow-lg shadow-accent-500/50">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>Create Your First Tweet</span>
+                </a>
             {% endif %}
-            <hr>
-        </li>
-    {% endfor %}
-    </ul>
-{% else %}
-    <p>No tweets yet.</p>
-{% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<div id="imageModal" class="fixed inset-0 bg-black/90 z-50 hidden items-center justify-center p-4" onclick="closeImageModal()">
+    <div class="relative max-w-5xl max-h-full">
+        <button onclick="closeImageModal()" class="absolute -top-12 right-0 text-white hover:text-accent-400 transition-colors duration-300">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+        <img id="modalImage" src="" alt="Full size" class="max-w-full max-h-screen rounded-lg">
+    </div>
+</div>
+
+<script>
+    function openImageModal(src) {
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        modalImg.src = src;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+    
+    function closeImageModal() {
+        const modal = document.getElementById('imageModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+</script>
 {% endblock %}

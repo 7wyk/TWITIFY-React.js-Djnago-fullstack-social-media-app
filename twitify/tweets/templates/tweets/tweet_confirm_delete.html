@@ -1,19 +1,126 @@
-
 {% extends "tweets/base.html" %}
-{% block content %}
-<h2>Confirm Delete</h2>
-<p>Are you sure you want to delete this tweet?</p>
-<blockquote>
-    <p>{{ tweet.content|linebreaksbr }}</p>
-    {% if tweet.image %}
-        <img src="{{ tweet.image.url }}" alt="tweet image" width="300">
-    {% endif %}
-    <small>Posted on {{ tweet.created_at|date:"Y-m-d H:i" }}</small>
-</blockquote>
+{% block title %}Delete Tweet - Twitify{% endblock %}
 
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">Yes, delete</button>
-    <a href="{% url 'tweets:profile' tweet.user.username %}">Cancel</a>
-</form>
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="glass-effect rounded-2xl p-8 border border-red-500/30 animate-fadeIn">
+        <!-- Warning Icon -->
+        <div class="text-center mb-6">
+            <div class="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                <svg class="w-10 h-10 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h2 class="text-3xl font-bold text-red-400 mb-2">Delete Tweet?</h2>
+            <p class="text-gray-400">This action cannot be undone</p>
+        </div>
+        
+        <!-- Tweet Preview -->
+        <div class="mb-8">
+            <h3 class="text-sm font-medium text-gray-400 mb-3 uppercase tracking-wider">Tweet to be deleted:</h3>
+            <div class="glass-effect rounded-xl p-6 border border-accent-500/20">
+                <div class="flex items-start space-x-4 mb-4">
+                    {% if tweet.user.profile.profile_pic %}
+                        <img src="{{ tweet.user.profile.profile_pic.url }}" 
+                             alt="{{ tweet.user.username }}" 
+                             class="w-12 h-12 rounded-full object-cover ring-2 ring-accent-500/50">
+                    {% else %}
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-accent-500 to-accent-300 flex items-center justify-center text-white font-bold text-lg ring-2 ring-accent-500/50">
+                            {{ tweet.user.username|first|upper }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="font-semibold text-gray-100">{{ tweet.user.username }}</span>
+                            <span class="text-gray-500 text-sm">•</span>
+                            <span class="text-gray-500 text-sm">{{ tweet.created_at|date:"M d, Y • h:i A" }}</span>
+                        </div>
+                        <p class="text-gray-200 leading-relaxed whitespace-pre-line">{{ tweet.content }}</p>
+                    </div>
+                </div>
+                
+                {% if tweet.image %}
+                    <div class="rounded-xl overflow-hidden border border-accent-500/20 mt-4">
+                        <img src="{{ tweet.image.url }}" 
+                             alt="Tweet image" 
+                             class="w-full h-auto object-cover">
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Warning Message -->
+        <div class="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
+            <div class="flex items-start space-x-3">
+                <svg class="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <div class="text-red-400 text-sm">
+                    <p class="font-semibold mb-1">Warning!</p>
+                    <p>Once you delete this tweet, it will be permanently removed and cannot be recovered. All associated data including images will be deleted.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button type="submit" 
+                        class="flex-1 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-medium py-3 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg shadow-red-500/50 flex items-center justify-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    <span>Yes, Delete Tweet</span>
+                </button>
+                <a href="{% url 'tweets:profile' tweet.user.username %}" 
+                   class="flex-1 bg-dark-700 hover:bg-dark-600 text-gray-300 hover:text-white font-medium py-3 rounded-lg transition-all duration-300 border border-accent-500/30 hover:border-accent-500/50 flex items-center justify-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    <span>Cancel</span>
+                </a>
+            </div>
+        </form>
+        
+        <!-- Additional Info -->
+        <p class="text-center text-gray-500 text-sm mt-6">
+            Need help? <a href="#" class="text-accent-400 hover:text-accent-300 transition-colors duration-300">Contact Support</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    // Add confirmation animation
+    const deleteButton = document.querySelector('button[type="submit"]');
+    let clickCount = 0;
+    
+    deleteButton.addEventListener('click', function(e) {
+        if (clickCount === 0) {
+            e.preventDefault();
+            clickCount++;
+            this.innerHTML = `
+                <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                <span>Click Again to Confirm</span>
+            `;
+            this.classList.add('animate-pulse');
+            
+            setTimeout(() => {
+                if (clickCount === 1) {
+                    clickCount = 0;
+                    this.innerHTML = `
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        <span>Yes, Delete Tweet</span>
+                    `;
+                    this.classList.remove('animate-pulse');
+                }
+            }, 3000);
+        }
+    });
+</script>
 {% endblock %}

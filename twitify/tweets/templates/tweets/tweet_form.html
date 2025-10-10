@@ -1,13 +1,244 @@
-
 {% extends "tweets/base.html" %}
+{% block title %}{{ action }} Tweet - Twitify{% endblock %}
+
 {% block content %}
-<h2>{{ action }} Tweet</h2>
+<div class="max-w-2xl mx-auto">
+    <div class="glass-effect rounded-2xl p-8 border border-accent-500/20 animate-fadeIn">
+        <!-- Header -->
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold mb-2 bg-gradient-to-r from-accent-400 to-accent-300 bg-clip-text text-transparent">
+                {{ action }} Tweet
+            </h2>
+            <p class="text-gray-400">
+                {% if action == "Create" %}
+                    Share your thoughts with the world
+                {% else %}
+                    Update your tweet
+                {% endif %}
+            </p>
+        </div>
+        
+        <!-- Tweet Form -->
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Content Field -->
+            <div>
+                <label for="id_content" class="block text-sm font-medium text-gray-300 mb-2 flex items-center justify-between">
+                    <span class="flex items-center space-x-2">
+                        <svg class="w-5 h-5 text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        <span>What's on your mind?</span>
+                    </span>
+                    <span id="char-count" class="text-sm text-gray-500">0 / 280</span>
+                </label>
+                {{ form.content }}
+                <p class="mt-2 text-xs text-gray-500">Express yourself in 280 characters or less</p>
+            </div>
+            
+            <!-- Image Upload Section -->
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2 flex items-center space-x-2">
+                    <svg class="w-5 h-5 text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <span>Add Image (Optional)</span>
+                </label>
+                
+                <!-- Image Preview -->
+                <div id="image-preview-container" class="hidden mb-4">
+                    <div class="relative inline-block">
+                        <img id="image-preview" src="" alt="Preview" class="max-w-full h-auto rounded-xl border border-accent-500/30">
+                        <button type="button" 
+                                onclick="removeImage()"
+                                class="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white p-2 rounded-full transition-all duration-300 shadow-lg">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Upload Button -->
+                <label for="id_image" class="cursor-pointer inline-flex items-center space-x-2 bg-dark-700 hover:bg-dark-600 text-gray-300 hover:text-white px-4 py-3 rounded-lg font-medium transition-all duration-300 border border-accent-500/30 hover:border-accent-500/50">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    <span id="upload-text">Choose Image</span>
+                </label>
+                {{ form.image }}
+                <p class="mt-2 text-xs text-gray-500">Upload an image to make your tweet more engaging (JPG, PNG, max 5MB)</p>
+            </div>
+            
+            <!-- Tweet Preview -->
+            <div class="border-t border-accent-500/20 pt-6">
+                <h3 class="text-sm font-medium text-gray-300 mb-4 flex items-center space-x-2">
+                    <svg class="w-5 h-5 text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                    <span>Preview</span>
+                </h3>
+                <div class="glass-effect rounded-xl p-4 border border-accent-500/10">
+                    <div class="flex items-start space-x-3">
+                        {% if user.profile.profile_pic %}
+                            <img src="{{ user.profile.profile_pic.url }}" alt="{{ user.username }}" class="w-10 h-10 rounded-full object-cover ring-2 ring-accent-500/50">
+                        {% else %}
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-accent-500 to-accent-300 flex items-center justify-center text-white font-bold text-sm ring-2 ring-accent-500/50">
+                                {{ user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                        <div class="flex-1">
+                            <div class="font-semibold text-gray-100">{{ user.username }}</div>
+                            <p id="preview-content" class="text-gray-400 mt-1 whitespace-pre-line">Your tweet will appear here...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex items-center space-x-4 pt-4">
+                <button type="submit" 
+                        class="flex-1 bg-gradient-to-r from-accent-500 to-accent-400 hover:from-accent-600 hover:to-accent-500 text-white font-medium py-3 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg shadow-accent-500/50 flex items-center justify-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>{{ action }} Tweet</span>
+                </button>
+                <a href="{% url 'tweets:home' %}" 
+                   class="px-6 py-3 bg-dark-700 hover:bg-dark-600 text-gray-300 hover:text-white rounded-lg font-medium transition-all duration-300 border border-accent-500/30 hover:border-accent-500/50">
+                    Cancel
+                </a>
+            </div>
+        </form>
+        
+        <!-- Tips Section -->
+        <div class="mt-8 p-4 bg-accent-500/5 rounded-lg border border-accent-500/20">
+            <h4 class="font-semibold text-gray-300 mb-2 flex items-center space-x-2">
+                <svg class="w-5 h-5 text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Tips for great tweets</span>
+            </h4>
+            <ul class="space-y-1 text-sm text-gray-400">
+                <li class="flex items-start space-x-2">
+                    <span class="text-accent-400 mt-1">•</span>
+                    <span>Keep it concise and engaging</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                    <span class="text-accent-400 mt-1">•</span>
+                    <span>Add relevant images to increase engagement</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                    <span class="text-accent-400 mt-1">•</span>
+                    <span>Use proper grammar and spelling</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                    <span class="text-accent-400 mt-1">•</span>
+                    <span>Be respectful and follow community guidelines</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
 
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">{{ action }}</button>
-</form>
+<style>
+    textarea {
+        width: 100%;
+        padding: 1rem;
+        background-color: #1a1a24;
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 0.5rem;
+        color: #f3f4f6;
+        resize: vertical;
+        min-height: 150px;
+        transition: all 0.3s;
+    }
+    
+    textarea:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+    
+    input[type="file"] {
+        display: none;
+    }
+</style>
 
-<p><a href="{% url 'tweets:home' %}">Back to home</a></p>
+<script>
+    const contentField = document.getElementById('id_content');
+    const charCount = document.getElementById('char-count');
+    const previewContent = document.getElementById('preview-content');
+    const imageInput = document.getElementById('id_image');
+    const imagePreview = document.getElementById('image-preview');
+    const imagePreviewContainer = document.getElementById('image-preview-container');
+    const uploadText = document.getElementById('upload-text');
+    
+    // Character counter and live preview
+    if (contentField) {
+        contentField.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = `${length} / 280`;
+            
+            // Update preview
+            if (this.value.trim()) {
+                previewContent.textContent = this.value;
+                previewContent.classList.remove('text-gray-400');
+                previewContent.classList.add('text-gray-200');
+            } else {
+                previewContent.textContent = 'Your tweet will appear here...';
+                previewContent.classList.add('text-gray-400');
+                previewContent.classList.remove('text-gray-200');
+            }
+            
+            // Change color if approaching limit
+            if (length > 250) {
+                charCount.classList.add('text-yellow-400');
+            } else if (length > 280) {
+                charCount.classList.add('text-red-400');
+                charCount.classList.remove('text-yellow-400');
+            } else {
+                charCount.classList.remove('text-yellow-400', 'text-red-400');
+            }
+        });
+        
+        // Initialize on page load
+        contentField.dispatchEvent(new Event('input'));
+    }
+    
+    // Image preview functionality
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreviewContainer.classList.remove('hidden');
+                    uploadText.textContent = file.name;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+    
+    // Remove image function
+    function removeImage() {
+        imageInput.value = '';
+        imagePreviewContainer.classList.add('hidden');
+        imagePreview.src = '';
+        uploadText.textContent = 'Choose Image';
+    }
+    
+    // Add focus animation
+    contentField.addEventListener('focus', function() {
+        this.parentElement.classList.add('ring-2', 'ring-accent-500');
+    });
+    
+    contentField.addEventListener('blur', function() {
+        this.parentElement.classList.remove('ring-2', 'ring-accent-500');
+    });
+</script>
 {% endblock %}
