@@ -1,0 +1,190 @@
+.tweet-form-container {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-accent);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+    animation: formSlideIn 0.5s ease-out;
+}
+
+@keyframes formSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tweet-form-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+    background-size: 200% 100%;
+    animation: gradientMove 3s linear infinite;
+}
+
+@keyframes gradientMove {
+    0% {
+        background-position: 0% 0%;
+    }
+
+    100% {
+        background-position: 200% 0%;
+    }
+}
+
+.tweet-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tweet-textarea {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    resize: none;
+    padding: 0.5rem;
+    min-height: 80px;
+    transition: all var(--transition-normal);
+}
+
+.tweet-textarea:focus {
+    outline: none;
+    box-shadow: none;
+    background: var(--accent-light);
+    border-radius: 12px;
+    padding: 0.75rem;
+}
+
+.tweet-textarea::placeholder {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+.tweet-form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-primary);
+}
+
+.tweet-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.file-input-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    font-size: 1.25rem;
+    border: 2px solid transparent;
+    box-shadow: var(--shadow-sm);
+}
+
+.file-input-btn:hover {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: white;
+    transform: scale(1.1) rotate(10deg);
+    box-shadow: var(--shadow-md), 0 0 15px var(--accent-glow);
+}
+
+.file-input-wrapper input[type="file"] {
+    position: absolute;
+    left: -9999px;
+}
+
+.file-name-small {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.5rem 1rem;
+    background: var(--accent-light);
+    border-radius: 20px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.tweet-form-submit {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.char-count {
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    background: var(--accent-light);
+    color: var(--accent-primary);
+    transition: all var(--transition-fast);
+}
+
+.char-count[style*="var(--error)"] {
+    background: rgba(245, 101, 101, 0.1);
+    color: var(--error);
+    animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px);
+    }
+
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+@media (max-width: 768px) {
+    .tweet-form-container {
+        padding: 1rem;
+        border-radius: 16px;
+    }
+
+    .tweet-textarea {
+        font-size: 1rem;
+    }
+
+    .file-name-small {
+        display: none;
+    }
+
+    .file-input-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+    }
+}

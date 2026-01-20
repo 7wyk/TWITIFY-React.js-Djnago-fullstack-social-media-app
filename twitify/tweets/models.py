@@ -22,7 +22,12 @@ def create_or_update_profile(sender, instance, created, **kwargs):
     if created:
         Profile.objects.create(user=instance)
     else:
-        instance.profile.save()
+        # Only save if profile exists
+        if hasattr(instance, 'profile'):
+            instance.profile.save()
+        else:
+            # Create profile if it doesn't exist
+            Profile.objects.create(user=instance)
 
 class Tweet(models.Model):
     """

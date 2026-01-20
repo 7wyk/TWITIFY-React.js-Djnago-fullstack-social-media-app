@@ -1,0 +1,234 @@
+.tweet-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: all var(--transition-normal);
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+    animation: cardSlideIn 0.4s ease-out;
+}
+
+@keyframes cardSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.tweet-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(240, 147, 251, 0.05) 100%);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.tweet-card:hover {
+    border-color: var(--border-accent);
+    box-shadow: var(--shadow-lg), 0 0 30px rgba(102, 126, 234, 0.15);
+    transform: translateY(-4px) scale(1.01);
+}
+
+.tweet-card:hover::before {
+    opacity: 1;
+}
+
+.tweet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.tweet-user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all var(--transition-fast);
+}
+
+.tweet-user:hover {
+    transform: translateX(5px);
+}
+
+.tweet-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid transparent;
+    background: linear-gradient(white, white) padding-box,
+        linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)) border-box;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    transition: all var(--transition-normal);
+}
+
+.tweet-user:hover .tweet-avatar {
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    transform: scale(1.1) rotate(5deg);
+}
+
+.tweet-avatar-placeholder {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: white;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    transition: all var(--transition-normal);
+}
+
+.tweet-user:hover .tweet-avatar-placeholder {
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.tweet-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.tweet-username {
+    font-weight: 700;
+    font-size: 1rem;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.tweet-date {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.tweet-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.tweet-action-btn {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-primary);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 10px;
+    transition: all var(--transition-normal);
+    opacity: 0.7;
+    box-shadow: var(--shadow-sm);
+}
+
+.tweet-action-btn:hover {
+    opacity: 1;
+    background: var(--accent-light);
+    border-color: var(--accent-primary);
+    transform: translateY(-2px) scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.delete-btn:hover {
+    background: linear-gradient(135deg, rgba(245, 101, 101, 0.1), rgba(245, 101, 101, 0.05));
+    border-color: var(--error);
+}
+
+.tweet-content {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    position: relative;
+    z-index: 1;
+}
+
+.tweet-image {
+    width: 100%;
+    max-height: 500px;
+    object-fit: cover;
+    border-radius: 16px;
+    margin-top: 0.75rem;
+    border: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-md);
+    transition: all var(--transition-normal);
+}
+
+.tweet-image:hover {
+    box-shadow: var(--shadow-lg);
+    transform: scale(1.02);
+}
+
+.tweet-edit {
+    margin-top: 0.5rem;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.tweet-edit-textarea {
+    width: 100%;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 2px solid var(--border-accent);
+    border-radius: 12px;
+    padding: 0.75rem;
+    font-size: 1rem;
+    resize: vertical;
+    min-height: 100px;
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-normal);
+}
+
+.tweet-edit-textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 4px var(--accent-light), var(--shadow-md);
+}
+
+.tweet-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .tweet-card {
+        padding: 1rem;
+        border-radius: 16px;
+    }
+
+    .tweet-avatar,
+    .tweet-avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+
+    .tweet-username {
+        font-size: 0.95rem;
+    }
+}
